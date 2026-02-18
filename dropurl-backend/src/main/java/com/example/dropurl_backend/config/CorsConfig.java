@@ -14,6 +14,7 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.addAllowedOrigin("http://localhost:5173"); // Vite dev server
         config.addAllowedOrigin("http://localhost:3000"); // Alternative port
+        config.addAllowedOrigin("https://dropurl.onrender.com"); // Production frontend (update this!)
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
         
