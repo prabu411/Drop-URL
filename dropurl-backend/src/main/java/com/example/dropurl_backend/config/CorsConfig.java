@@ -14,8 +14,10 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.addAllowedOrigin("http://localhost:5173"); // Vite dev server
         config.addAllowedOrigin("http://localhost:3000"); // Alternative port
+        config.addAllowedOrigin("https://drop-url.vercel.app"); // Vercel deployment
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
+        config.setAllowCredentials(true);
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
