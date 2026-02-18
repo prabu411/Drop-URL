@@ -25,6 +25,10 @@ public class Url {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    // Default constructor required by JPA
+    public Url() {
+    }
+
     public Url(String shortCode, String originalUrl) {
         this.shortCode = shortCode;
         this.originalUrl = originalUrl;
