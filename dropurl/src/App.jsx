@@ -37,70 +37,6 @@ function QRModal({ url, onClose }) {
   )
 }
 
-function HistoryItem({ item, onCopy }) {
-  const [copied, setCopied] = useState(false)
-  const [stats, setStats] = useState(null)
-
-  const doCopy = () => {
-    navigator.clipboard.writeText(item.shortUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-    onCopy && onCopy()
-  }
-
-  const loadStats = async () => {
-    if (stats !== null) return
-    try {
-      const res = await fetch(`${API}/stats/${item.shortCode}`)
-      if (res.ok) setStats(await res.json())
-    } catch { }
-  }
-
-  const displayUrl = item.originalUrl.length > 48
-    ? item.originalUrl.slice(0, 45) + '…'
-    : item.originalUrl
-
-  return (
-    <div className="history-item glass-inner" onMouseEnter={loadStats}>
-      <div className="history-item-top">
-        <a href={item.shortUrl} target="_blank" rel="noopener noreferrer" className="history-short">
-          {item.shortUrl.replace('http://localhost:8080/', '')}
-        </a>
-        <div className="history-actions">
-          {stats !== null && (
-            <span className="click-badge" title="Total clicks">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
-              </svg>
-              {stats.clickCount}
-            </span>
-          )}
-          <button onClick={doCopy} className="copy-btn history-copy">
-            {copied ? (
-              <>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                Copied!
-              </>
-            ) : (
-              <>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                Copy
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-      <p className="history-original" title={item.originalUrl}>{displayUrl}</p>
-    </div>
-  )
-}
-
 function App() {
   const [url, setUrl] = useState('')
   const [customAlias, setCustomAlias] = useState('')
@@ -111,17 +47,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)
   const [showQR, setShowQR] = useState(false)
-  const [history, setHistory] = useState([])
-  const [showHistory, setShowHistory] = useState(false)
   const [clickCount, setClickCount] = useState(null)
-
-  // Load recent URLs on mount
-  useEffect(() => {
-    fetch(`${API}/urls/recent`)
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setHistory(data))
-      .catch(() => { })
-  }, [])
 
   // Fetch click stats for latest result
   useEffect(() => {
@@ -175,17 +101,6 @@ function App() {
       setUrl('')
       setCustomAlias('')
       setShowAlias(false)
-
-      // Prepend to history
-      setHistory(prev => [
-        {
-          shortCode: data.shortCode,
-          shortUrl: data.shortUrl,
-          originalUrl: url.trim(),
-          clickCount: 0,
-        },
-        ...prev.slice(0, 9),
-      ])
     } catch (err) {
       setError(err.message || 'Failed to shorten URL. Make sure the backend is running.')
     } finally {
@@ -197,14 +112,6 @@ function App() {
     navigator.clipboard.writeText(shortUrl)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-  }
-
-  const clearHistory = async () => {
-    try {
-      await fetch(`${API}/urls`, { method: 'DELETE' })
-    } catch { }
-    setHistory([])
-    setShowHistory(false)
   }
 
   return (
@@ -322,49 +229,6 @@ function App() {
                 Live tracking
               </span>
             </div>
-          </div>
-        )}
-
-        {/* History section */}
-        {history.length > 0 && (
-          <div className="history-section">
-            <button
-              className="history-toggle"
-              onClick={() => setShowHistory(v => !v)}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-              </svg>
-              Recent URLs
-              <span className="history-count">{history.length}</span>
-              <button
-                className="clear-history-btn"
-                title="Clear all history"
-                onClick={e => { e.stopPropagation(); clearHistory() }}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  <path d="M10 11v6M14 11v6" />
-                  <path d="M9 6V4h6v2" />
-                </svg>
-                Clear
-              </button>
-              <svg
-                width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                style={{ transform: showHistory ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s ease' }}
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
-
-            {showHistory && (
-              <div className="history-list">
-                {history.map((item, i) => (
-                  <HistoryItem key={item.shortCode + i} item={item} />
-                ))}
-              </div>
-            )}
           </div>
         )}
       </div>
