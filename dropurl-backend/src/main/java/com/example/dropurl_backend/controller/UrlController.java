@@ -1,11 +1,13 @@
 package com.example.dropurl_backend.controller;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,19 +28,24 @@ public class UrlController {
     @PostMapping("/shorten")
     public ResponseEntity<Map<String, String>> shortenUrl(@RequestBody Map<String, String> request) {
         String originalUrl = request.get("url");
-        
+        String customAlias = request.get("customAlias");
+
         if (originalUrl == null || originalUrl.isBlank()) {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "URL is required"));
         }
 
-        String shortCode = urlService.shortenUrl(originalUrl);
-        String shortUrl = "http://localhost:8080/" + shortCode;
-        
-        return ResponseEntity.ok(Map.of(
-                "shortCode", shortCode,
-                "shortUrl", shortUrl
-        ));
+        try {
+            String shortCode = urlService.shortenUrl(originalUrl, customAlias);
+            String shortUrl = "http://localhost:8080/" + shortCode;
+
+            return ResponseEntity.ok(Map.of(
+                    "shortCode", shortCode,
+                    "shortUrl", shortUrl));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 
     @GetMapping("/{shortCode}")
@@ -50,5 +57,23 @@ public class UrlController {
                     return new ResponseEntity<Void>(headers, HttpStatus.FOUND);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/stats/{shortCode}")
+    public ResponseEntity<Map<String, Object>> getStats(@PathVariable String shortCode) {
+        return urlService.getStats(shortCode)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/urls/recent")
+    public ResponseEntity<List<Map<String, Object>>> getRecentUrls() {
+        return ResponseEntity.ok(urlService.getRecentUrls());
+    }
+
+    @DeleteMapping("/urls")
+    public ResponseEntity<Void> deleteAllUrls() {
+        urlService.deleteAllUrls();
+        return ResponseEntity.noContent().build();
     }
 }

@@ -16,14 +16,17 @@ public class Url {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique=true)
+    @Column(nullable = false, unique = true)
     private String shortCode;
 
-    @Column(nullable = false, length=2048)
+    @Column(nullable = false, length = 2048)
     private String originalUrl;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(nullable = false, columnDefinition = "bigint not null default 0")
+    private long clickCount = 0;
 
     // Default constructor required by JPA
     public Url() {
@@ -33,8 +36,9 @@ public class Url {
         this.shortCode = shortCode;
         this.originalUrl = originalUrl;
         this.createdAt = LocalDateTime.now();
+        this.clickCount = 0;
     }
-    
+
     // Getters and setters
     public Long getId() {
         return id;
@@ -66,5 +70,13 @@ public class Url {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public long getClickCount() {
+        return clickCount;
+    }
+
+    public void setClickCount(long clickCount) {
+        this.clickCount = clickCount;
     }
 }
