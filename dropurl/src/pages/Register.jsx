@@ -4,6 +4,7 @@ import '../auth.css'
 
 const API = 'http://localhost:8080'
 
+
 function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')

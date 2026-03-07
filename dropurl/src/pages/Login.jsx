@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { useUser } from '../UserContext'
 import '../auth.css'
 
 const API = 'http://localhost:8080'
@@ -9,7 +10,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
+  const { login } = useUser()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -29,7 +30,7 @@ function Login() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Login failed')
-      navigate('/')
+      login({ id: data.id, name: data.name, email: data.email })
     } catch (err) {
       setError(err.message || 'Login failed')
     } finally {

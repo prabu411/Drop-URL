@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { useUser } from './UserContext'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import './App.css'
@@ -41,6 +42,7 @@ function QRModal({ url, onClose }) {
 }
 
 function Home() {
+  const { user, logout } = useUser()
   const [url, setUrl] = useState('')
   const [customAlias, setCustomAlias] = useState('')
   const [showAlias, setShowAlias] = useState(false)
@@ -52,21 +54,6 @@ function Home() {
   const [showQR, setShowQR] = useState(false)
   const [clickCount, setClickCount] = useState(null)
 
-  // Fetch click stats for latest result
-  useEffect(() => {
-    if (!shortCode) return
-    setClickCount(null)
-    const poll = setInterval(async () => {
-      try {
-        const res = await fetch(`${API}/stats/${shortCode}`)
-        if (res.ok) {
-          const data = await res.json()
-          setClickCount(data.clickCount)
-        }
-      } catch { }
-    }, 3000)
-    return () => clearInterval(poll)
-  }, [shortCode])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -119,16 +106,20 @@ function Home() {
 
   return (
     <div className="wrapper">
+      <button onClick={logout} className="logout-btn logout-fixed">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        Logout
+      </button>
+
       <div className="glass-card">
         <div className="logo">
           <h1>DropURL</h1>
         </div>
         <p className="subtitle">Transform lengthy links into sleek, shareable URLs</p>
-
-        <div className="auth-nav">
-          <Link to="/login" className="auth-nav-link">Sign In</Link>
-          <Link to="/register" className="auth-nav-link auth-nav-register">Sign Up</Link>
-        </div>
 
         <form onSubmit={handleSubmit} className="form">
           <div className="input-wrapper">
@@ -249,11 +240,13 @@ function Home() {
 }
 
 function App() {
+  const { user } = useUser()
+
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/" element={user ? <Home /> : <Navigate to="/login" replace />} />
+      <Route path="/login" element={!user ? <Login /> : <Navigate to="/" replace />} />
+      <Route path="/register" element={!user ? <Register /> : <Navigate to="/" replace />} />
     </Routes>
   )
 }
