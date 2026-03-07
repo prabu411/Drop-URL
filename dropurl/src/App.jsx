@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react'
+import { Routes, Route, Link } from 'react-router-dom'
+import Login from './pages/Login'
+import Register from './pages/Register'
 import './App.css'
 
 const API = 'http://localhost:8080'
@@ -37,7 +40,7 @@ function QRModal({ url, onClose }) {
   )
 }
 
-function App() {
+function Home() {
   const [url, setUrl] = useState('')
   const [customAlias, setCustomAlias] = useState('')
   const [showAlias, setShowAlias] = useState(false)
@@ -121,6 +124,11 @@ function App() {
           <h1>DropURL</h1>
         </div>
         <p className="subtitle">Transform lengthy links into sleek, shareable URLs</p>
+
+        <div className="auth-nav">
+          <Link to="/login" className="auth-nav-link">Sign In</Link>
+          <Link to="/register" className="auth-nav-link auth-nav-register">Sign Up</Link>
+        </div>
 
         <form onSubmit={handleSubmit} className="form">
           <div className="input-wrapper">
@@ -237,6 +245,16 @@ function App() {
 
       {showQR && <QRModal url={shortUrl} onClose={() => setShowQR(false)} />}
     </div>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+    </Routes>
   )
 }
 
