@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import '../auth.css'
+
+const API = 'http://localhost:8080'
 
 function Register() {
   const [name, setName] = useState('')
@@ -9,6 +11,7 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -31,8 +34,14 @@ function Register() {
 
     setLoading(true)
     try {
-      // TODO: connect to backend auth endpoint
-      console.log('Register:', { name, email, password })
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Registration failed')
+      navigate('/login')
     } catch (err) {
       setError(err.message || 'Registration failed')
     } finally {
