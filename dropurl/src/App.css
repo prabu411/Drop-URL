@@ -589,6 +589,7 @@
 .alias-toggle-row {
   display: flex;
   justify-content: flex-end;
+  gap: 0.75rem;
   margin-top: 0.6rem;
 }
 
@@ -642,6 +643,28 @@
 
 .alias-input::placeholder {
   color: rgba(255, 255, 255, 0.2);
+}
+
+.expiry-input {
+  color-scheme: dark;
+  color: #c4b5fd;
+}
+
+.expiry-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  background: rgba(196, 181, 253, 0.1);
+  border: 1px solid rgba(196, 181, 253, 0.2);
+  color: rgba(196, 181, 253, 0.8);
+}
+
+.expiry-badge.expired {
+  background: rgba(252, 165, 165, 0.1);
+  border-color: rgba(252, 165, 165, 0.25);
+  color: #fca5a5;
 }
 
 /* ── QR Modal ─────────────────────────────────────────────────── */

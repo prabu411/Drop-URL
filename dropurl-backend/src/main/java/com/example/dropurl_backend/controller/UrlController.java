@@ -1,6 +1,7 @@
 package com.example.dropurl_backend.controller;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -35,22 +36,21 @@ public class UrlController {
         if (request.containsKey("userId") && request.get("userId") != null) {
             userId = Long.valueOf(request.get("userId").toString());
         }
+        LocalDateTime expiresAt = null;
+        if (request.containsKey("expiresAt") && request.get("expiresAt") != null) {
+            String raw = request.get("expiresAt").toString();
+            expiresAt = LocalDateTime.parse(raw.length() == 16 ? raw + ":00" : raw);
+        }
 
         if (originalUrl == null || originalUrl.isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "URL is required"));
+            return ResponseEntity.badRequest().body(Map.of("error", "URL is required"));
         }
 
         try {
-            String shortCode = urlService.shortenUrl(originalUrl, customAlias, userId);
-            String shortUrl = "/api/" + shortCode;
-
-            return ResponseEntity.ok(Map.of(
-                    "shortCode", shortCode,
-                    "shortUrl", shortUrl));
+            String shortCode = urlService.shortenUrl(originalUrl, customAlias, userId, expiresAt);
+            return ResponseEntity.ok(Map.of("shortCode", shortCode, "shortUrl", "/api/" + shortCode));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 

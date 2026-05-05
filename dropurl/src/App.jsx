@@ -72,6 +72,8 @@ function Home() {
   const [url, setUrl] = useState("");
   const [customAlias, setCustomAlias] = useState("");
   const [showAlias, setShowAlias] = useState(false);
+  const [showExpiry, setShowExpiry] = useState(false);
+  const [expiresAt, setExpiresAt] = useState("");
   const [shortUrl, setShortUrl] = useState("");
   const [shortCode, setShortCode] = useState("");
   const [error, setError] = useState("");
@@ -120,6 +122,7 @@ function Home() {
           url: url.trim(),
           customAlias: customAlias.trim() || undefined,
           userId: user?.id,
+          expiresAt: expiresAt || undefined,
         }),
       });
 
@@ -134,6 +137,8 @@ function Home() {
       setUrl("");
       setCustomAlias("");
       setShowAlias(false);
+      setExpiresAt("");
+      setShowExpiry(false);
 
       // Refresh the Dashboard list
       if (user?.id) {
@@ -238,36 +243,34 @@ function Home() {
             </button>
           </div>
 
-          {/* Custom alias toggle */}
+          {/* Custom alias + Expiry toggles */}
           <div className="alias-toggle-row">
             <button
               type="button"
               className="alias-toggle-btn"
-              onClick={() => {
-                setShowAlias((v) => !v);
-                setCustomAlias("");
-              }}
+              onClick={() => { setShowAlias((v) => !v); setCustomAlias(""); }}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
               </svg>
               {showAlias ? "Remove custom alias" : "Set custom alias"}
             </button>
+            <button
+              type="button"
+              className="alias-toggle-btn"
+              onClick={() => { setShowExpiry((v) => !v); setExpiresAt(""); }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              {showExpiry ? "Remove expiry" : "Set expiry"}
+            </button>
           </div>
 
           {showAlias && (
-            <div
-              className="alias-wrapper glass-inner"
-              style={{ marginTop: "0.75rem" }}
-            >
+            <div className="alias-wrapper glass-inner" style={{ marginTop: "0.75rem" }}>
               <span className="alias-prefix">.../api/</span>
               <input
                 type="text"
@@ -276,6 +279,22 @@ function Home() {
                 placeholder="my-link"
                 className="alias-input"
                 maxLength={20}
+              />
+            </div>
+          )}
+
+          {showExpiry && (
+            <div className="alias-wrapper glass-inner" style={{ marginTop: "0.75rem" }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" style={{ flexShrink: 0 }}>
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <input
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+                className="alias-input expiry-input"
+                min={new Date().toISOString().slice(0, 16)}
               />
             </div>
           )}
@@ -385,14 +404,15 @@ function Home() {
       </div>
 
       {myLinks.length > 0 && (
-        <div className="glass-card" style={{ marginTop: "2rem" }}>
+        <div className="glass-card" style={{ marginTop: "2rem", maxWidth: "860px", width: "100%" }}>
           <h2 className="result-label" style={{ marginBottom: "1rem" }}>
             My Links Dashboard
           </h2>
-          <div>
+          <div style={{ overflowX: "auto" }}>
             <table
               style={{
                 width: "100%",
+                minWidth: "600px",
                 borderCollapse: "collapse",
                 textAlign: "left",
                 tableLayout: "fixed",
@@ -400,32 +420,17 @@ function Home() {
             >
               <thead>
                 <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      color: "rgba(255,255,255,0.6)",
-                      fontWeight: "500",
-                    }}
-                  >
+                  <th style={{ padding: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: "500", width: "34%" }}>
                     Original URL
                   </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      color: "rgba(255,255,255,0.6)",
-                      fontWeight: "500",
-                    }}
-                  >
+                  <th style={{ padding: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: "500", width: "30%" }}>
                     Short URL
                   </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      color: "rgba(255,255,255,0.6)",
-                      fontWeight: "500",
-                    }}
-                  >
+                  <th style={{ padding: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: "500", width: "8%", textAlign: "center" }}>
                     Clicks
+                  </th>
+                  <th style={{ padding: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: "500", width: "28%" }}>
+                    Expires
                   </th>
                 </tr>
               </thead>
@@ -435,15 +440,7 @@ function Home() {
                     key={link.shortCode}
                     style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
                   >
-                    <td
-                      style={{
-                        padding: "0.75rem",
-                        width: "45%",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
+                    <td style={{ padding: "0.75rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       <a
                         href={link.originalUrl}
                         target="_blank"
@@ -463,7 +460,21 @@ function Home() {
                         {window.location.host + link.shortUrl}
                       </a>
                     </td>
-                    <td style={{ padding: "0.75rem" }}>{link.clickCount}</td>
+                    <td style={{ padding: "0.75rem", textAlign: "center", whiteSpace: "nowrap" }}>{link.clickCount}</td>
+                    <td style={{ padding: "0.75rem" }}>
+                      {link.expiresAt ? (
+                        <span className={link.expired ? "expiry-badge expired" : "expiry-badge"}>
+                          {link.expired ? "Expired" : (
+                            <>
+                              {new Date(link.expiresAt).toLocaleDateString()}<br />
+                              <span style={{ opacity: 0.7 }}>{new Date(link.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                            </>
+                          )}
+                        </span>
+                      ) : (
+                        <span style={{ color: "rgba(255,255,255,0.25)", fontSize: "0.8rem" }}>Never</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

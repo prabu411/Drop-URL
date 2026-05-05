@@ -1,6 +1,7 @@
 package com.example.dropurl_backend.Service;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,8 +25,7 @@ public class UrlService {
         this.urlRepository = urlRepository;
     }
 
-    public String shortenUrl(String originalUrl, String customAlias, Long userId) {
-        // Validate custom alias if provided
+    public String shortenUrl(String originalUrl, String customAlias, Long userId, LocalDateTime expiresAt) {
         if (customAlias != null && !customAlias.isBlank()) {
             String alias = customAlias.trim();
             if (alias.length() < 3 || alias.length() > 20) {
@@ -38,18 +38,17 @@ public class UrlService {
             if (urlRepository.existsByShortCode(alias)) {
                 throw new IllegalArgumentException("This alias is already taken");
             }
-            Url url = new Url(alias, originalUrl, userId);
-            urlRepository.save(url);
+            urlRepository.save(new Url(alias, originalUrl, userId, expiresAt));
             return alias;
         }
         String shortCode = generateUniqueShortCode();
-        Url url = new Url(shortCode, originalUrl, userId);
-        urlRepository.save(url);
+        urlRepository.save(new Url(shortCode, originalUrl, userId, expiresAt));
         return shortCode;
     }
 
     public Optional<String> getOriginalUrl(String shortCode) {
         return urlRepository.findByShortCode(shortCode)
+                .filter(url -> !url.isExpired())
                 .map(url -> {
                     url.setClickCount(url.getClickCount() + 1);
                     urlRepository.save(url);
@@ -57,34 +56,33 @@ public class UrlService {
                 });
     }
 
+    private Map<String, Object> toMap(Url url) {
+        Map<String, Object> map = new java.util.HashMap<>();
+        map.put("shortCode", url.getShortCode());
+        map.put("originalUrl", url.getOriginalUrl());
+        map.put("clickCount", url.getClickCount());
+        map.put("createdAt", url.getCreatedAt().toString());
+        map.put("shortUrl", "/api/" + url.getShortCode());
+        map.put("expired", url.isExpired());
+        if (url.getExpiresAt() != null) {
+            map.put("expiresAt", url.getExpiresAt().toString());
+        }
+        return map;
+    }
+
     public Optional<Map<String, Object>> getStats(String shortCode) {
-        return urlRepository.findByShortCode(shortCode)
-                .map(url -> Map.of(
-                        "shortCode", url.getShortCode(),
-                        "originalUrl", url.getOriginalUrl(),
-                        "clickCount", url.getClickCount(),
-                        "createdAt", url.getCreatedAt().toString()));
+        return urlRepository.findByShortCode(shortCode).map(this::toMap);
     }
 
     public List<Map<String, Object>> getRecentUrls() {
         return urlRepository.findTop10ByOrderByCreatedAtDesc().stream()
-                .map(url -> Map.<String, Object>of(
-                        "shortCode", url.getShortCode(),
-                        "originalUrl", url.getOriginalUrl(),
-                        "clickCount", url.getClickCount(),
-                        "createdAt", url.getCreatedAt().toString(),
-                        "shortUrl", "/api/" + url.getShortCode()))
+                .map(this::toMap)
                 .collect(Collectors.toList());
     }
 
     public List<Map<String, Object>> getUrlsByUser(Long userId) {
         return urlRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(url -> Map.<String, Object>of(
-                        "shortCode", url.getShortCode(),
-                        "originalUrl", url.getOriginalUrl(),
-                        "clickCount", url.getClickCount(),
-                        "createdAt", url.getCreatedAt().toString(),
-                        "shortUrl", "/api/" + url.getShortCode()))
+                .map(this::toMap)
                 .collect(Collectors.toList());
     }
 

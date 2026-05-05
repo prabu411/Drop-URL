@@ -31,20 +31,28 @@ public class Url {
     @Column(name = "user_id")
     private Long userId;
 
+    @Column(name = "expires_at")
+    private LocalDateTime expiresAt;
+
     // Default constructor required by JPA
     public Url() {
     }
 
     public Url(String shortCode, String originalUrl) {
-        this(shortCode, originalUrl, null);
+        this(shortCode, originalUrl, null, null);
     }
 
     public Url(String shortCode, String originalUrl, Long userId) {
+        this(shortCode, originalUrl, userId, null);
+    }
+
+    public Url(String shortCode, String originalUrl, Long userId, LocalDateTime expiresAt) {
         this.shortCode = shortCode;
         this.originalUrl = originalUrl;
         this.createdAt = LocalDateTime.now();
         this.clickCount = 0;
         this.userId = userId;
+        this.expiresAt = expiresAt;
     }
 
     // Getters and setters
@@ -94,5 +102,17 @@ public class Url {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
+    public boolean isExpired() {
+        return expiresAt != null && LocalDateTime.now().isAfter(expiresAt);
     }
 }
