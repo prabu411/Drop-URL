@@ -1,0 +1,10 @@
+target
+.git
+.gitignore
+.vscode
+.idea
+*.md
+*.iml
+*.iws
+*.ipr
+.DS_Store
