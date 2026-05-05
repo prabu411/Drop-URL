@@ -28,9 +28,13 @@ public class UrlController {
     }
 
     @PostMapping("/shorten")
-    public ResponseEntity<Map<String, String>> shortenUrl(@RequestBody Map<String, String> request) {
-        String originalUrl = request.get("url");
-        String customAlias = request.get("customAlias");
+    public ResponseEntity<Map<String, String>> shortenUrl(@RequestBody Map<String, Object> request) {
+        String originalUrl = (String) request.get("url");
+        String customAlias = (String) request.get("customAlias");
+        Long userId = null;
+        if (request.containsKey("userId") && request.get("userId") != null) {
+            userId = Long.valueOf(request.get("userId").toString());
+        }
 
         if (originalUrl == null || originalUrl.isBlank()) {
             return ResponseEntity.badRequest()
@@ -38,7 +42,7 @@ public class UrlController {
         }
 
         try {
-            String shortCode = urlService.shortenUrl(originalUrl, customAlias);
+            String shortCode = urlService.shortenUrl(originalUrl, customAlias, userId);
             String shortUrl = "/api/" + shortCode;
 
             return ResponseEntity.ok(Map.of(
@@ -71,6 +75,11 @@ public class UrlController {
     @GetMapping("/urls/recent")
     public ResponseEntity<List<Map<String, Object>>> getRecentUrls() {
         return ResponseEntity.ok(urlService.getRecentUrls());
+    }
+
+    @GetMapping("/urls/user/{userId}")
+    public ResponseEntity<List<Map<String, Object>>> getUrlsByUser(@PathVariable Long userId) {
+        return ResponseEntity.ok(urlService.getUrlsByUser(userId));
     }
 
     @DeleteMapping("/urls")

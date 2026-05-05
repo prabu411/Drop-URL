@@ -46,9 +46,4 @@ RUN chmod +x /app/entrypoint.sh
 # Spring Boot default port
 EXPOSE 8080
 
-# Use environment variables for database config (override at runtime)
-ENV SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/dropurl
-ENV SPRING_DATASOURCE_USERNAME=suryatk
-ENV SPRING_DATASOURCE_PASSWORD=qazplm100
-
 ENTRYPOINT ["/app/entrypoint.sh"]

@@ -28,15 +28,23 @@ public class Url {
     @Column(nullable = false, columnDefinition = "bigint not null default 0")
     private long clickCount = 0;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     // Default constructor required by JPA
     public Url() {
     }
 
     public Url(String shortCode, String originalUrl) {
+        this(shortCode, originalUrl, null);
+    }
+
+    public Url(String shortCode, String originalUrl, Long userId) {
         this.shortCode = shortCode;
         this.originalUrl = originalUrl;
         this.createdAt = LocalDateTime.now();
         this.clickCount = 0;
+        this.userId = userId;
     }
 
     // Getters and setters
@@ -78,5 +86,13 @@ public class Url {
 
     public void setClickCount(long clickCount) {
         this.clickCount = clickCount;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }

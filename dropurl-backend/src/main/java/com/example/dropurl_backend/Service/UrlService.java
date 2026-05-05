@@ -24,7 +24,7 @@ public class UrlService {
         this.urlRepository = urlRepository;
     }
 
-    public String shortenUrl(String originalUrl, String customAlias) {
+    public String shortenUrl(String originalUrl, String customAlias, Long userId) {
         // Validate custom alias if provided
         if (customAlias != null && !customAlias.isBlank()) {
             String alias = customAlias.trim();
@@ -38,12 +38,12 @@ public class UrlService {
             if (urlRepository.existsByShortCode(alias)) {
                 throw new IllegalArgumentException("This alias is already taken");
             }
-            Url url = new Url(alias, originalUrl);
+            Url url = new Url(alias, originalUrl, userId);
             urlRepository.save(url);
             return alias;
         }
         String shortCode = generateUniqueShortCode();
-        Url url = new Url(shortCode, originalUrl);
+        Url url = new Url(shortCode, originalUrl, userId);
         urlRepository.save(url);
         return shortCode;
     }
@@ -68,6 +68,17 @@ public class UrlService {
 
     public List<Map<String, Object>> getRecentUrls() {
         return urlRepository.findTop10ByOrderByCreatedAtDesc().stream()
+                .map(url -> Map.<String, Object>of(
+                        "shortCode", url.getShortCode(),
+                        "originalUrl", url.getOriginalUrl(),
+                        "clickCount", url.getClickCount(),
+                        "createdAt", url.getCreatedAt().toString(),
+                        "shortUrl", "/api/" + url.getShortCode()))
+                .collect(Collectors.toList());
+    }
+
+    public List<Map<String, Object>> getUrlsByUser(Long userId) {
+        return urlRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(url -> Map.<String, Object>of(
                         "shortCode", url.getShortCode(),
                         "originalUrl", url.getOriginalUrl(),

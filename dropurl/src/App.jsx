@@ -79,6 +79,23 @@ function Home() {
   const [copied, setCopied] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [clickCount, setClickCount] = useState(null);
+  const [myLinks, setMyLinks] = useState([]);
+
+  useEffect(() => {
+    const fetchMyLinks = async () => {
+      if (!user || !user.id) return;
+      try {
+        const response = await fetch(`${API}/urls/user/${user.id}`);
+        if (response.ok) {
+          const data = await response.json();
+          setMyLinks(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch user links", err);
+      }
+    };
+    fetchMyLinks();
+  }, [user]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -102,6 +119,7 @@ function Home() {
         body: JSON.stringify({
           url: url.trim(),
           customAlias: customAlias.trim() || undefined,
+          userId: user?.id,
         }),
       });
 
@@ -116,6 +134,22 @@ function Home() {
       setUrl("");
       setCustomAlias("");
       setShowAlias(false);
+
+      // Refresh the Dashboard list
+      if (user?.id) {
+        const fetchMyLinks = async () => {
+          try {
+            const resp = await fetch(`${API}/urls/user/${user.id}`);
+            if (resp.ok) {
+              const linksData = await resp.json();
+              setMyLinks(linksData);
+            }
+          } catch (e) {
+            console.error("Failed to refetch user links", e);
+          }
+        };
+        fetchMyLinks();
+      }
     } catch (err) {
       setError(
         err.message ||
@@ -349,6 +383,94 @@ function Home() {
           </div>
         )}
       </div>
+
+      {myLinks.length > 0 && (
+        <div className="glass-card" style={{ marginTop: "2rem" }}>
+          <h2 className="result-label" style={{ marginBottom: "1rem" }}>
+            My Links Dashboard
+          </h2>
+          <div>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                textAlign: "left",
+                tableLayout: "fixed",
+              }}
+            >
+              <thead>
+                <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                  <th
+                    style={{
+                      padding: "0.75rem",
+                      color: "rgba(255,255,255,0.6)",
+                      fontWeight: "500",
+                    }}
+                  >
+                    Original URL
+                  </th>
+                  <th
+                    style={{
+                      padding: "0.75rem",
+                      color: "rgba(255,255,255,0.6)",
+                      fontWeight: "500",
+                    }}
+                  >
+                    Short URL
+                  </th>
+                  <th
+                    style={{
+                      padding: "0.75rem",
+                      color: "rgba(255,255,255,0.6)",
+                      fontWeight: "500",
+                    }}
+                  >
+                    Clicks
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {myLinks.map((link) => (
+                  <tr
+                    key={link.shortCode}
+                    style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+                  >
+                    <td
+                      style={{
+                        padding: "0.75rem",
+                        width: "45%",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      <a
+                        href={link.originalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "inherit", textDecoration: "none" }}
+                      >
+                        {link.originalUrl}
+                      </a>
+                    </td>
+                    <td style={{ padding: "0.75rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <a
+                        href={window.location.origin + link.shortUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "#c4b5fd", textDecoration: "none" }}
+                      >
+                        {window.location.host + link.shortUrl}
+                      </a>
+                    </td>
+                    <td style={{ padding: "0.75rem" }}>{link.clickCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <p className="footer">Made with ❤️ for shorter links</p>
 

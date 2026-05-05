@@ -15,4 +15,6 @@ public interface UrlRepository extends JpaRepository<Url, Long> {
     boolean existsByShortCode(String shortCode);
 
     List<Url> findTop10ByOrderByCreatedAtDesc();
+
+    List<Url> findByUserIdOrderByCreatedAtDesc(Long userId);
 }
