@@ -1,0 +1,69 @@
+# ============================================================================
+#  Deploy — Deploy to production after Docker images are published
+# ============================================================================
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["Docker Publish"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ---------------------------------------------------------------
+      #  Option A: Deploy via SSH to a VPS/VM
+      # ---------------------------------------------------------------
+      #  Uncomment and configure with your server details.
+      #  Required secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY
+      # ---------------------------------------------------------------
+      # - name: Deploy via SSH
+      #   uses: appleboy/ssh-action@v1
+      #   with:
+      #     host: ${{ secrets.DEPLOY_HOST }}
+      #     username: ${{ secrets.DEPLOY_USER }}
+      #     key: ${{ secrets.DEPLOY_SSH_KEY }}
+      #     script: |
+      #       cd /opt/dropurl
+      #       docker compose pull
+      #       docker compose up -d --remove-orphans
+      #       echo "✅ Deployment complete"
+
+      # ---------------------------------------------------------------
+      #  Option B: Deploy to Kubernetes
+      # ---------------------------------------------------------------
+      #  Uncomment if using a managed Kubernetes cluster.
+      #  Required secrets: KUBE_CONFIG
+      # ---------------------------------------------------------------
+      # - name: Setup kubectl
+      #   uses: azure/setup-kubectl@v4
+      #
+      # - name: Configure kubeconfig
+      #   run: echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+      #
+      # - name: Deploy to cluster
+      #   run: |
+      #     kubectl set image deployment/dropurl-frontend frontend=ghcr.io/${{ github.repository_owner }}/dropurl-frontend:main
+      #     kubectl set image deployment/dropurl-backend backend=ghcr.io/${{ github.repository_owner }}/dropurl-backend:main
+      #     kubectl rollout status deployment/dropurl-frontend
+      #     kubectl rollout status deployment/dropurl-backend
+
+      - name: Deployment placeholder
+        run: |
+          echo "============================================="
+          echo "  🚀 Deployment triggered successfully"
+          echo "  Images published to GHCR:"
+          echo "    - ghcr.io/${{ github.repository_owner }}/dropurl-frontend:main"
+          echo "    - ghcr.io/${{ github.repository_owner }}/dropurl-backend:main"
+          echo ""
+          echo "  Uncomment a deploy strategy above to enable"
+          echo "  automatic deployment to your infrastructure."
+          echo "============================================="
