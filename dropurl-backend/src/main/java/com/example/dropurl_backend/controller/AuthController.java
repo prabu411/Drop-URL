@@ -12,7 +12,7 @@ import com.example.dropurl_backend.Entity.User;
 import com.example.dropurl_backend.Service.UserService;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 public class AuthController {
 
     private final UserService userService;

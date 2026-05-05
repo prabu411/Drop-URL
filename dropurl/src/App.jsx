@@ -1,25 +1,38 @@
 /* eslint-disable no-unused-vars */
-import { useState, useEffect } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { useUser } from './useUser'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import './App.css'
+import { useState, useEffect } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useUser } from "./useUser";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import "./App.css";
 
-const API = 'http://localhost:8080'
+const API = "/api";
 
 function QRModal({ url, onClose }) {
-  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}&bgcolor=0d0d0d&color=c4b5fd&margin=12`
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}&bgcolor=0d0d0d&color=c4b5fd&margin=12`;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card glass-card" onClick={e => e.stopPropagation()}>
+      <div
+        className="modal-card glass-card"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button className="modal-close" onClick={onClose} title="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
-        <p className="result-label" style={{ marginBottom: '1.2rem' }}>QR Code</p>
+        <p className="result-label" style={{ marginBottom: "1.2rem" }}>
+          QR Code
+        </p>
         <div className="qr-wrapper">
           <img src={qrSrc} alt="QR Code" className="qr-img" />
         </div>
@@ -28,9 +41,21 @@ function QRModal({ url, onClose }) {
           href={qrSrc}
           download="dropurl-qr.png"
           className="submit-btn"
-          style={{ display: 'inline-flex', marginTop: '1.2rem', textDecoration: 'none', justifyContent: 'center' }}
+          style={{
+            display: "inline-flex",
+            marginTop: "1.2rem",
+            textDecoration: "none",
+            justifyContent: "center",
+          }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
@@ -39,76 +64,101 @@ function QRModal({ url, onClose }) {
         </a>
       </div>
     </div>
-  )
+  );
 }
 
 function Home() {
-  const { user, logout } = useUser()
-  const [url, setUrl] = useState('')
-  const [customAlias, setCustomAlias] = useState('')
-  const [showAlias, setShowAlias] = useState(false)
-  const [shortUrl, setShortUrl] = useState('')
-  const [shortCode, setShortCode] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const [showQR, setShowQR] = useState(false)
-  const [clickCount, setClickCount] = useState(null)
-
+  const { user, logout } = useUser();
+  const [url, setUrl] = useState("");
+  const [customAlias, setCustomAlias] = useState("");
+  const [showAlias, setShowAlias] = useState(false);
+  const [shortUrl, setShortUrl] = useState("");
+  const [shortCode, setShortCode] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showQR, setShowQR] = useState(false);
+  const [clickCount, setClickCount] = useState(null);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setShortUrl('')
-    setShortCode('')
-    setCopied(false)
-    setClickCount(null)
+    e.preventDefault();
+    setError("");
+    setShortUrl("");
+    setShortCode("");
+    setCopied(false);
+    setClickCount(null);
 
     if (!url.trim()) {
-      setError('Please enter a URL')
-      return
+      setError("Please enter a URL");
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
     try {
       const response = await fetch(`${API}/shorten`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           url: url.trim(),
           customAlias: customAlias.trim() || undefined,
         }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to shorten URL')
+        throw new Error(data.error || "Failed to shorten URL");
       }
 
-      setShortUrl(data.shortUrl)
-      setShortCode(data.shortCode)
-      setUrl('')
-      setCustomAlias('')
-      setShowAlias(false)
+      setShortUrl(window.location.origin + data.shortUrl);
+      setShortCode(data.shortCode);
+      setUrl("");
+      setCustomAlias("");
+      setShowAlias(false);
     } catch (err) {
-      setError(err.message || 'Failed to shorten URL. Make sure the backend is running.')
+      setError(
+        err.message ||
+          "Failed to shorten URL. Make sure the backend is running.",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(shortUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(shortUrl);
+    } else {
+      const textArea = document.createElement("textarea");
+      textArea.value = shortUrl;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-999999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand("copy");
+      } catch (err) {
+        console.error("Fallback copy failed", err);
+      }
+      document.body.removeChild(textArea);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <div className="wrapper">
       <button onClick={logout} className="logout-btn logout-fixed">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
@@ -120,7 +170,9 @@ function Home() {
         <div className="logo">
           <h1>DropURL</h1>
         </div>
-        <p className="subtitle">Transform lengthy links into sleek, shareable URLs</p>
+        <p className="subtitle">
+          Transform lengthy links into sleek, shareable URLs
+        </p>
 
         <form onSubmit={handleSubmit} className="form">
           <div className="input-wrapper">
@@ -137,7 +189,14 @@ function Home() {
               ) : (
                 <>
                   <span>Shorten</span>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </>
@@ -150,23 +209,36 @@ function Home() {
             <button
               type="button"
               className="alias-toggle-btn"
-              onClick={() => { setShowAlias(v => !v); setCustomAlias('') }}
+              onClick={() => {
+                setShowAlias((v) => !v);
+                setCustomAlias("");
+              }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
               </svg>
-              {showAlias ? 'Remove custom alias' : 'Set custom alias'}
+              {showAlias ? "Remove custom alias" : "Set custom alias"}
             </button>
           </div>
 
           {showAlias && (
-            <div className="alias-wrapper glass-inner" style={{ marginTop: '0.75rem' }}>
-              <span className="alias-prefix">localhost:8080/</span>
+            <div
+              className="alias-wrapper glass-inner"
+              style={{ marginTop: "0.75rem" }}
+            >
+              <span className="alias-prefix">{window.location.host}/api/</span>
               <input
                 type="text"
                 value={customAlias}
-                onChange={e => setCustomAlias(e.target.value)}
+                onChange={(e) => setCustomAlias(e.target.value)}
                 placeholder="my-link"
                 className="alias-input"
                 maxLength={20}
@@ -181,31 +253,69 @@ function Home() {
           <div className="result glass-inner">
             <p className="result-label">Your shortened URL is ready!</p>
             <div className="short-url-container">
-              <a href={shortUrl} target="_blank" rel="noopener noreferrer" className="short-url">
+              <a
+                href={shortUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="short-url"
+              >
                 {shortUrl}
               </a>
               <div className="result-actions">
                 <button onClick={copyToClipboard} className="copy-btn">
                   {copied ? (
                     <>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                       Copied!
                     </>
                   ) : (
                     <>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <rect
+                          x="9"
+                          y="9"
+                          width="13"
+                          height="13"
+                          rx="2"
+                          ry="2"
+                        />
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                       </svg>
                       Copy
                     </>
                   )}
                 </button>
-                <button onClick={() => setShowQR(true)} className="copy-btn qr-btn" title="Show QR Code">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+                <button
+                  onClick={() => setShowQR(true)}
+                  className="copy-btn qr-btn"
+                  title="Show QR Code"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
                     <rect x="3" y="14" width="7" height="7" />
                     <path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3" />
                   </svg>
@@ -217,11 +327,18 @@ function Home() {
             {/* Click count display */}
             <div className="stats-row">
               <span className="stats-item">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
                   <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
                 </svg>
-                {clickCount === null ? '—' : clickCount} clicks
+                {clickCount === null ? "—" : clickCount} clicks
                 {clickCount === null && <span className="live-dot"></span>}
               </span>
               <span className="stats-item stats-live">
@@ -237,19 +354,28 @@ function Home() {
 
       {showQR && <QRModal url={shortUrl} onClose={() => setShowQR(false)} />}
     </div>
-  )
+  );
 }
 
 function App() {
-  const { user } = useUser()
+  const { user } = useUser();
 
   return (
     <Routes>
-      <Route path="/" element={user ? <Home /> : <Navigate to="/login" replace />} />
-      <Route path="/login" element={!user ? <Login /> : <Navigate to="/" replace />} />
-      <Route path="/register" element={!user ? <Register /> : <Navigate to="/" replace />} />
+      <Route
+        path="/"
+        element={user ? <Home /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/login"
+        element={!user ? <Login /> : <Navigate to="/" replace />}
+      />
+      <Route
+        path="/register"
+        element={!user ? <Register /> : <Navigate to="/" replace />}
+      />
     </Routes>
-  )
+  );
 }
 
-export default App
+export default App;

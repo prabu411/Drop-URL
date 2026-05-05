@@ -1,42 +1,42 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useUser } from '../useUser'
-import '../auth.css'
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useUser } from "../useUser";
+import "../auth.css";
 
-const API = 'http://localhost:8080'
+const API = "/api";
 
 function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const { login } = useUser()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { login } = useUser();
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
 
     if (!email.trim() || !password.trim()) {
-      setError('Please fill in all fields')
-      return
+      setError("Please fill in all fields");
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
     try {
       const res = await fetch(`${API}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Login failed')
-      login({ id: data.id, name: data.name, email: data.email })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Login failed");
+      login({ id: data.id, name: data.name, email: data.email });
     } catch (err) {
-      setError(err.message || 'Login failed')
+      setError(err.message || "Login failed");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="wrapper">
@@ -73,13 +73,24 @@ function Login() {
             </div>
           </div>
 
-          <button type="submit" disabled={loading} className="submit-btn auth-submit">
+          <button
+            type="submit"
+            disabled={loading}
+            className="submit-btn auth-submit"
+          >
             {loading ? (
               <span className="loader"></span>
             ) : (
               <>
                 <span>Sign In</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </>
@@ -90,14 +101,16 @@ function Login() {
         {error && <p className="error">{error}</p>}
 
         <p className="auth-switch">
-          Don't have an account?{' '}
-          <Link to="/register" className="auth-link">Sign up</Link>
+          Don't have an account?{" "}
+          <Link to="/register" className="auth-link">
+            Sign up
+          </Link>
         </p>
       </div>
 
       <p className="footer">Made with ❤️ for shorter links</p>
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;
