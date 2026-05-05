@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { useUser } from './UserContext'
+import { useUser } from './useUser'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import './App.css'
