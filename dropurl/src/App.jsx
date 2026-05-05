@@ -234,7 +234,7 @@ function Home() {
               className="alias-wrapper glass-inner"
               style={{ marginTop: "0.75rem" }}
             >
-              <span className="alias-prefix">{window.location.host}/api/</span>
+              <span className="alias-prefix">.../api/</span>
               <input
                 type="text"
                 value={customAlias}

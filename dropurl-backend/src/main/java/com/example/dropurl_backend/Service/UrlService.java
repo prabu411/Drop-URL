@@ -73,7 +73,7 @@ public class UrlService {
                         "originalUrl", url.getOriginalUrl(),
                         "clickCount", url.getClickCount(),
                         "createdAt", url.getCreatedAt().toString(),
-                        "shortUrl", "http://localhost:8080/" + url.getShortCode()))
+                        "shortUrl", "/api/" + url.getShortCode()))
                 .collect(Collectors.toList());
     }
 
