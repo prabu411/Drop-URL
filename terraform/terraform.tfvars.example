@@ -1,0 +1,31 @@
+# ============================================================================
+#  Example variable values — copy to terraform.tfvars and customize
+# ============================================================================
+
+aws_region   = "ap-south-1"
+environment  = "prod"
+project_name = "dropurl"
+
+# Networking
+vpc_cidr             = "10.0.0.0/16"
+availability_zones   = ["ap-south-1a", "ap-south-1b"]
+public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.20.0/24"]
+
+# Database
+db_name           = "dropurl"
+db_username       = "dropurl_admin"
+db_password       = "CHANGE_ME_TO_A_STRONG_PASSWORD"
+db_instance_class = "db.t3.micro"
+
+# ECS
+frontend_cpu           = 256
+frontend_memory        = 512
+frontend_desired_count = 2
+backend_cpu            = 512
+backend_memory         = 1024
+backend_desired_count  = 2
+
+# Images (leave empty to use ECR repositories created by Terraform)
+frontend_image = ""
+backend_image  = ""
