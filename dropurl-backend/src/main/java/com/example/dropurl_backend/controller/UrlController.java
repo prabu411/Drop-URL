@@ -87,4 +87,10 @@ public class UrlController {
         urlService.deleteAllUrls();
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/urls/{shortCode}")
+    public ResponseEntity<Void> deleteUrl(@PathVariable String shortCode) {
+        boolean deleted = urlService.deleteUrl(shortCode);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
 }

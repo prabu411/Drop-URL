@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.dropurl_backend.Entity.Url;
 import com.example.dropurl_backend.repository.UrlRepository;
@@ -88,6 +89,15 @@ public class UrlService {
 
     public void deleteAllUrls() {
         urlRepository.deleteAll();
+    }
+
+    @Transactional
+    public boolean deleteUrl(String shortCode) {
+        if (!urlRepository.existsByShortCode(shortCode)) {
+            return false;
+        }
+        urlRepository.deleteByShortCode(shortCode);
+        return true;
     }
 
     private String generateUniqueShortCode() {

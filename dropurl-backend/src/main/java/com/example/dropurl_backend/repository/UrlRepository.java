@@ -17,4 +17,6 @@ public interface UrlRepository extends JpaRepository<Url, Long> {
     List<Url> findTop10ByOrderByCreatedAtDesc();
 
     List<Url> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    void deleteByShortCode(String shortCode);
 }

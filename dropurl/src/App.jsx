@@ -99,6 +99,21 @@ function Home() {
     fetchMyLinks();
   }, [user]);
 
+  const handleDelete = async (shortCode) => {
+    if (!window.confirm("Delete this link? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`${API}/urls/${shortCode}`, { method: "DELETE" });
+      if (res.ok) {
+        setMyLinks((prev) => prev.filter((l) => l.shortCode !== shortCode));
+      } else {
+        alert("Failed to delete link.");
+      }
+    } catch (err) {
+      console.error("Delete failed", err);
+      alert("Failed to delete link.");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -122,7 +137,7 @@ function Home() {
           url: url.trim(),
           customAlias: customAlias.trim() || undefined,
           userId: user?.id,
-          expiresAt: expiresAt || undefined,
+          expiresAt: expiresAt ? new Date(expiresAt).toISOString().slice(0, 19) : undefined,
         }),
       });
 
@@ -432,6 +447,9 @@ function Home() {
                   <th style={{ padding: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: "500", width: "28%" }}>
                     Expires
                   </th>
+                  <th style={{ padding: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: "500", width: "6%", textAlign: "center" }}>
+                    
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -474,6 +492,39 @@ function Home() {
                       ) : (
                         <span style={{ color: "rgba(255,255,255,0.25)", fontSize: "0.8rem" }}>Never</span>
                       )}
+                    </td>
+                    <td style={{ padding: "0.75rem", textAlign: "center" }}>
+                      <button
+                        onClick={() => handleDelete(link.shortCode)}
+                        title="Delete link"
+                        style={{
+                          background: "none",
+                          border: "none",
+                          cursor: "pointer",
+                          color: "rgba(255,100,100,0.6)",
+                          padding: "4px",
+                          borderRadius: "6px",
+                          transition: "color 0.2s, background 0.2s",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = "rgba(255,80,80,1)";
+                          e.currentTarget.style.background = "rgba(255,80,80,0.12)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = "rgba(255,100,100,0.6)";
+                          e.currentTarget.style.background = "none";
+                        }}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6M14 11v6" />
+                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        </svg>
+                      </button>
                     </td>
                   </tr>
                 ))}
