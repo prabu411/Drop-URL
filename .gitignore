@@ -1,0 +1,12 @@
+# Root-level environment files
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+
+# Workspace settings
+.vscode/*
+!.vscode/extensions.json
